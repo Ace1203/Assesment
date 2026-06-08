@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Intake Processor</title>
+  <style>
+    body { font-family: sans-serif; max-width: 700px; margin: 40px auto; padding: 0 20px; }
+    textarea { width: 100%; height: 100px; margin: 10px 0; }
+    button { padding: 8px 20px; cursor: pointer; }
+    #output { margin-top: 20px; padding: 14px; border: 1px solid #ddd; border-radius: 8px; display: none; }
+    #history { margin-top: 30px; }
+    .item { padding: 8px; border-bottom: 1px solid #eee; font-size: 13px; }
+    .high { color: red; } .medium { color: orange; } .low { color: green; }
+  </style>
+</head>
+<body>
+  <h2>Intake Processor</h2>
+  <textarea id="inp" placeholder="Paste any message, ticket, or report..."></textarea>
+  <button onclick="process()">Process</button>
+
+  <div id="output">
+    <strong>Category:</strong> <span id="cat"></span><br>
+    <strong>Priority:</strong> <span id="pri"></span><br>
+    <strong>Summary:</strong> <span id="sum"></span>
+  </div>
+
+  <div id="history"><h3>Log</h3></div>
+
+  <script>
+    function classify(text) {
+      const t = text.toLowerCase();
+      let category = "General";
+      let priority = "low";
+
+      if (t.includes("login") || t.includes("password") || t.includes("access")) category = "Auth";
+      else if (t.includes("charge") || t.includes("billing") || t.includes("refund")) category = "Billing";
+      else if (t.includes("crash") || t.includes("error") || t.includes("bug")) category = "Bug";
+      else if (t.includes("feature") || t.includes("would be nice") || t.includes("suggestion")) category = "Feature";
+      else if (t.includes("down") || t.includes("outage") || t.includes("500")) category = "Outage";
+
+      if (t.includes("urgent") || t.includes("asap") || t.includes("critical") || t.includes("down")) priority = "high";
+      else if (t.includes("please") || t.includes("help") || t.includes("broken")) priority = "medium";
+
+      const summary = text.length > 80 ? text.slice(0, 80) + "..." : text;
+      return { category, priority, summary };
+    }
+
+    function process() {
+      const text = document.getElementById("inp").value.trim();
+      if (!text) return;
+
+      const result = classify(text);
+
+      document.getElementById("cat").textContent = result.category;
+      document.getElementById("pri").className = result.priority;
+      document.getElementById("pri").textContent = result.priority.toUpperCase();
+      document.getElementById("sum").textContent = result.summary;
+      document.getElementById("output").style.display = "block";
+
+      const item = document.createElement("div");
+      item.className = "item";
+      item.innerHTML = `<span class="${result.priority}">[${result.priority.toUpperCase()}]</span> <b>${result.category}</b> — ${result.summary}`;
+      document.getElementById("history").appendChild(item);
+
+      document.getElementById("inp").value = "";
+    }
+  </script>
+</body>
+</html>

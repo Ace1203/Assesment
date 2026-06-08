@@ -1,0 +1,1 @@
+chosen over an LLM for zero-latency, zero-cost triage; AI layer would plug in here at scale
